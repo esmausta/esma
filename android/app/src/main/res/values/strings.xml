@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Pencere</string>
+    <string name="widget_desc">Arkadaşlarından gelen son fotoğraf</string>
+    <string name="widget_empty">Henüz fotoğraf yok</string>
+</resources>

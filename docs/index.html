@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pencere demo</title>
+<meta name="claude:search" content="An interactive demo of Pencere, a photo-sharing app for close friends. Take or pick a photo, send it to friends, see it appear in a home screen widget, react to friends' moments and keep a daily streak. Dark mobile app interface with a coral accent, like Locket or BeReal.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#121015;--s1:#1D1A22;--s2:#26222C;--line:#2C2833;--ink:#F5F1EC;--mute:#B8B2C0;--dim:#9C96A4;--acc:#FF6B4A;--acc2:#FF8A6E;--accd:#2A1C1C}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#0B0A0D;color:var(--ink);font:500 15px/1.5 'Plus Jakarta Sans',system-ui,sans-serif;overflow:hidden}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0}
+button:focus-visible,input:focus-visible,label:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
+h1,h2,p{margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.stage{height:100%;display:flex;align-items:center;justify-content:center;gap:64px;padding:0}
+.side{display:none;max-width:340px}
+.side h1{font-size:44px;line-height:1.05;font-weight:800;letter-spacing:-1.5px}
+.side p{color:var(--mute);margin-top:14px;font-size:16px}
+.side .note{margin-top:22px;font-size:13px;color:var(--dim);border:1px dashed var(--line);border-radius:14px;padding:12px 14px}
+.logo{width:56px;height:56px;border-radius:18px;background:var(--acc);display:grid;place-items:center;margin-bottom:22px}
+.phone{position:relative;width:100%;height:100%;background:var(--bg);overflow:hidden;display:flex;flex-direction:column}
+@media(min-width:900px){.side{display:block}.phone{width:400px;height:min(860px,94vh);border-radius:48px;border:10px solid #2E2B36;box-shadow:0 40px 80px rgba(0,0,0,.5)}}
+.view{flex:1;overflow-y:auto;padding:calc(18px + env(safe-area-inset-top)) 20px 20px;display:flex;flex-direction:column;gap:18px}
+.nav{display:flex;justify-content:space-around;border-top:1px solid var(--line);background:#15131A;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+.nav button{flex:1;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:600;color:var(--dim);border-radius:14px;position:relative}
+.nav button[aria-current=page]{color:var(--ink)}.nav button[aria-current=page] svg{stroke:var(--acc)}
+.dot{position:absolute;top:8px;right:calc(50% - 16px);width:9px;height:9px;border-radius:50%;background:var(--acc)}
+.row{display:flex;align-items:center;gap:12px}.sp{justify-content:space-between}
+.h1{font-size:26px;font-weight:800;letter-spacing:-.5px}.sub{color:var(--mute);font-size:14px}
+.ico{width:44px;height:44px;flex:none;border-radius:50%;background:var(--s2);display:grid;place-items:center}
+.btn{height:52px;border-radius:16px;background:var(--acc);color:#1A1416;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 20px}
+.btn2{height:44px;border-radius:14px;background:var(--s2);font-weight:600;font-size:14px;padding:0 16px;display:inline-flex;align-items:center;gap:6px}
+.card{background:var(--s1);border-radius:22px;padding:16px}
+.lbl{font-size:12px;font-weight:700;letter-spacing:.4px;color:var(--mute)}
+.av{width:40px;height:40px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#1A1416}
+.ph{position:relative;aspect-ratio:1;border-radius:28px;overflow:hidden;background:var(--s2)}
+.ph>img,.ph>svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pill{position:absolute;background:rgba(18,16,21,.66);border-radius:999px;padding:4px 11px;font-size:12px;font-weight:600}
+.field{height:52px;border-radius:16px;border:1px solid #3A3542;background:var(--s1);padding:0 16px;font-size:16px;width:100%}
+.toast{position:absolute;left:16px;right:16px;top:calc(14px + env(safe-area-inset-top));background:#2B2731;border:1px solid #3A3542;border-radius:18px;padding:12px 14px;display:flex;gap:12px;align-items:center;z-index:5;animation:drop .35s ease}
+@keyframes drop{from{transform:translateY(-120%);opacity:0}}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
+.chip{height:36px;flex:none;border-radius:999px;padding:0 15px;background:var(--s2);font-size:13px;font-weight:600}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
+.demo{font-size:12px;color:var(--dim);text-align:center}
+</style>
+<div class="stage">
+  <div class="side">
+    <div class="logo"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 4v16M4 12h16"/></svg></div>
+    <h1>Pencere</h1>
+    <p>Your friends' moments, on your home screen. Snap a photo, send it to close friends and watch it land in their widget.</p>
+    <p>Open this page on your phone to use your own camera.</p>
+    <div class="note">Interactive demo. Friends and their replies are simulated, and your photos never leave your device.</div>
+  </div>
+  <main class="phone" id="app" aria-live="polite"></main>
+</div>
+
+<script>
+{
+const PH={
+ sunset:'<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="100" height="100" fill="#F6B17A"/><circle cx="66" cy="38" r="13" fill="#FFE3B8"/><path d="M0 68 L22 46 L38 60 L58 38 L80 58 L100 44 V100 H0Z" fill="#9A5B6E"/><path d="M0 80 L30 66 L55 78 L78 68 L100 76 V100 H0Z" fill="#4A3352"/></svg>',
+ plant:'<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="100" height="100" fill="#CFE3D1"/><ellipse cx="38" cy="44" rx="10" ry="20" transform="rotate(-25 38 44)" fill="#3F8A5F"/><ellipse cx="62" cy="44" rx="10" ry="20" transform="rotate(25 62 44)" fill="#4FA373"/><ellipse cx="50" cy="36" rx="9" ry="22" fill="#2F7350"/><path d="M34 62h32l-5 28H39z" fill="#C8704B"/></svg>',
+ city:'<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="100" height="100" fill="#1F2A44"/><circle cx="78" cy="20" r="7" fill="#F3E9C6"/><rect x="8" y="48" width="18" height="52" fill="#2E3B5C"/><rect x="30" y="34" width="20" height="66" fill="#36456B"/><rect x="54" y="56" width="16" height="44" fill="#2E3B5C"/><rect x="74" y="42" width="20" height="58" fill="#36456B"/><path d="M13 56h3M19 56h3M35 42h3M42 42h3M42 58h3M59 64h3M79 50h3M86 50h3" stroke="#F6C76B" stroke-width="3"/></svg>',
+ sea:'<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="100" height="100" fill="#BFE0EE"/><rect y="52" width="100" height="22" fill="#3A86A8"/><rect y="74" width="100" height="26" fill="#EBD7A8"/><circle cx="24" cy="26" r="9" fill="#FFF3C9"/></svg>',
+ coffee:'<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="100" height="100" fill="#D9C2A7"/><circle cx="50" cy="54" r="30" fill="#F4EEE6"/><circle cx="50" cy="54" r="21" fill="#fff"/><circle cx="50" cy="54" r="16" fill="#7A4A2A"/></svg>'
+};
+const FR={ayse:'#F2A65A',can:'#7FB7A4',deniz:'#A99BE0',ece:'#E3C567',mert:'#E58FA8',zeynep:'#8FC1E3'};
+const IC={
+ cam:'<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>',
+ grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+ users:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
+ me:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+ back:'<path d="M15 18l-6-6 6-6"/>', x:'<path d="M18 6L6 18M6 6l12 12"/>', send:'<path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/>',
+ img:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/>',
+ home:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 4v16M4 12h16"/>'
+};
+const ic=(n,s=20,c='#F5F1EC')=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
+const flame=(s=20,c='#1A1416')=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="${c}" aria-hidden="true"><path d="M12 22c4 0 7-2.8 7-6.8 0-3.6-2.6-6-4.2-8.7-.5 2-1.6 3.3-2.8 3.5C12.4 7 11 4.4 8.6 2 8.8 6.4 5 9.2 5 15.2 5 19.2 8 22 12 22z"/></svg>`;
+const REACT=[['heart','<svg width="22" height="22" viewBox="0 0 24 24" fill="#FF6B4A" aria-hidden="true"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z"/></svg>','Heart'],['fire',flame(22,'#F6B13C'),'Fire'],['laugh','<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F5F1EC" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 14c1 2 2.4 3 4 3s3-1 4-3M9 9.5h.01M15 9.5h.01"/></svg>','Laugh'],['star','<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F5F1EC" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></svg>','Star']];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const now=()=>Date.now(), MIN=60000;
+const ago=t=>{const m=Math.round((now()-t)/MIN);return m<1?'just now':m<60?m+'m':m<1440?Math.floor(m/60)+'h':Math.floor(m/1440)+'d'};
+const av=(n,size=40)=>`<span class="av" style="width:${size}px;height:${size}px;background:${n==='you'?'#FF6B4A':FR[n]||'#B8B2C0'};font-size:${Math.round(size*.4)}px">${esc((n==='you'?S.me:n)[0].toUpperCase())}</span>`;
+const pic=m=>m.src?`<img src="${m.src}" alt="${esc(m.alt||'Photo')}">`:PH[m.ph];
+
+let S={me:'',screen:'onboard',friends:['ayse','can','deniz'],pending:[],requests:['ece'],
+ inbox:[
+  {id:1,from:'mert',src:'ballet2.jpg',alt:'A ballet duet on stage',note:'Nutcracker night',t:now()-2*MIN,re:{heart:1},mine:{},replies:[],seen:false},
+  {id:2,from:'ayse',ph:'sunset',note:'Sunset from the ferry',t:now()-14*MIN,re:{heart:2,fire:1},mine:{},replies:[{n:'can',t:'Wish I was there!'}],seen:false},
+  {id:3,from:'can',ph:'plant',note:'New plant, meet Fred',t:now()-48*MIN,re:{laugh:2},mine:{},replies:[],seen:false},
+  {id:4,from:'deniz',ph:'city',note:'Late night walk',t:now()-180*MIN,re:{star:1},mine:{},replies:[],seen:true},
+  {id:5,from:'ayse',ph:'sea',note:'Beach day',t:now()-1500*MIN,re:{heart:3},mine:{},replies:[],seen:true}],
+ sent:[],streak:11,sharedToday:false,draft:null,sel:[],note:'',open:null,filter:'all',toast:null,lastSent:null};
+try{const v=JSON.parse(localStorage.getItem('pencere-demo')||'null');if(v&&v.me){S.me=v.me;S.screen='camera'}}catch(e){}
+const save=()=>{try{localStorage.setItem('pencere-demo',JSON.stringify({me:S.me}))}catch(e){}};
+const app=document.getElementById('app');
+const go=s=>{S.screen=s;render();app.querySelector('.view')?.scrollTo(0,0)};
+let tt;const toast=(who,text,ms=3200)=>{S.toast={who,text};render();clearTimeout(tt);tt=setTimeout(()=>{S.toast=null;render()},ms)};
+
+function nav(){
+ const items=[['camera','cam','Camera'],['moments','grid','Moments'],['friends','users','Friends'],['me','me','Me']];
+ const unseen=S.inbox.some(m=>!m.seen), req=S.requests.length>0;
+ return `<nav class="nav" aria-label="Main">${items.map(([k,i,l])=>`<button data-go="${k}" ${S.screen===k||(k==='moments'&&S.screen==='detail')?'aria-current="page"':''}>${ic(i,22,'#9C96A4')}${l}${(k==='moments'&&unseen)||(k==='friends'&&req)?'<span class="dot"></span>':''}</button>`).join('')}</nav>`;
+}
+const V={
+onboard:()=>`<div class="view" style="justify-content:center;gap:22px">
+ <div class="logo">${ic('home',30,'#fff')}</div>
+ <h1 style="font-size:36px;line-height:1.08;font-weight:800;letter-spacing:-1px">Your friends' moments, on your home screen.</h1>
+ <p class="sub" style="font-size:15px">Pick a username to try the demo. No account or email needed.</p>
+ <form id="ob" style="display:flex;flex-direction:column;gap:12px">
+  <label for="un" class="lbl">USERNAME</label>
+  <input id="un" class="field" autocomplete="off" maxlength="16" placeholder="e.g. esma" value="${esc(S.me)}">
+  <button class="btn" type="submit">Start</button>
+ </form>
+ <p class="demo">Demo: friends and replies are simulated.</p></div>`,
+camera:()=>{const d=S.draft;return `<div class="view">
+ <div class="row sp"><button class="ico" data-go="me" aria-label="Profile">${av('you',44)}</button>
+  <button class="btn2" data-go="friends">${ic('users',18)} ${S.friends.length} friends</button>
+  <button class="ico" data-go="widget" aria-label="Home screen preview">${ic('home',20)}</button></div>
+ <div class="ph" style="margin-top:8px;background:#1B1820;display:grid;place-items:center">
+  <div style="text-align:center;padding:24px;display:flex;flex-direction:column;align-items:center;gap:10px;color:var(--mute)">${ic('cam',40,'#6E6876')}<p style="font-size:14px">Tap the shutter to open your camera, or try a sample photo.</p></div>
+ </div>
+ <div class="row" style="justify-content:center;gap:40px">
+  <label class="ico" style="width:52px;height:52px;cursor:pointer" tabindex="0" aria-label="Choose from gallery">${ic('img',22)}<input type="file" accept="image/*" id="gal" hidden></label>
+  <label style="width:88px;height:88px;border-radius:50%;border:5px solid var(--acc);padding:5px;cursor:pointer" tabindex="0" aria-label="Take photo"><span style="display:block;width:100%;height:100%;border-radius:50%;background:var(--ink)"></span><input type="file" accept="image/*" capture="environment" id="shot" hidden></label>
+  <button class="ico" style="width:52px;height:52px" id="sample" aria-label="Use a sample photo">${ic('send',20)}</button>
+ </div>
+ <button class="btn2" id="sample2" style="align-self:center">Use the sample ballet photo</button>
+ <div class="card row" style="margin-top:auto">${flame(22,'#FF6B4A')}<p style="flex:1;font-size:14px"><b>${S.streak} day streak.</b> <span class="sub">${S.sharedToday?'You shared today. Nice!':'Share one moment today to keep it.'}</span></p></div>
+</div>`},
+send:()=>`<div class="view">
+ <div class="row sp"><button class="ico" data-go="camera" aria-label="Cancel">${ic('x',20)}</button><p style="font-weight:700">Send to</p><span style="width:44px"></span></div>
+ <div class="ph"><img src="${S.draft}" alt="Your photo">
+  <input id="note" class="pill" style="left:50%;bottom:16px;transform:translateX(-50%);width:78%;height:44px;border:0;text-align:center;font-size:15px" maxlength="40" placeholder="Add a note…" aria-label="Note" value="${esc(S.note)}"></div>
+ <div class="chips" style="justify-content:center;flex-wrap:wrap">
+  <button class="chip" data-all aria-pressed="${S.sel.length===S.friends.length}">Everyone</button>
+  ${S.friends.map(f=>`<button class="chip" data-sel="${f}" aria-pressed="${S.sel.includes(f)}">${f}</button>`).join('')}
+ </div>
+ <button class="btn" id="dosend" ${S.sel.length?'':'disabled style="opacity:.5"'}>${ic('send',20,'#1A1416')} Send to ${S.sel.length} ${S.sel.length===1?'friend':'friends'}</button>
+</div>`,
+widget:()=>{const m=S.lastSent?{src:S.lastSent.src,note:S.lastSent.note,from:'you',t:S.lastSent.t}:S.inbox[0];const who=m.from==='you'?S.me:m.from;return `<div class="view" style="background:#23212B;gap:22px">
+ <div class="row sp"><button class="ico" data-go="camera" aria-label="Back" style="background:#3B3846">${ic('back',20)}</button><span class="sub">${S.lastSent?esc(S.lastSent.to)+"'s home screen":'Your home screen'}</span><span style="width:44px"></span></div>
+ <div><p style="font-size:60px;font-weight:300;letter-spacing:-2px;line-height:1">${new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}</p><p class="sub">${new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}</p></div>
+ <div class="ph" style="box-shadow:0 12px 32px rgba(0,0,0,.35)">${pic(m)}
+  <span class="pill row" style="left:12px;top:12px;gap:6px;padding:4px 10px 4px 4px">${av(m.from,24)} ${esc(who)} <span style="color:#E4DEE8">· ${ago(m.t)}</span></span>
+  ${m.note?`<span class="pill" style="left:12px;bottom:12px;font-size:14px;padding:7px 12px">${esc(m.note)}</span>`:''}</div>
+ <p class="demo" style="color:#C9C4D1">${S.lastSent?'This is what your friend sees, without opening the app.':'Pencere widget, showing your latest moment from a friend.'}</p>
+ <button class="btn" data-go="${S.lastSent?'camera':'moments'}" style="margin-top:auto">${S.lastSent?'Back to camera':'See all moments'}</button>
+</div>`},
+moments:()=>{const list=S.inbox.filter(m=>S.filter==='all'||m.from===S.filter);const who=[...new Set(S.inbox.map(m=>m.from))];return `<div class="view">
+ <div class="row sp"><h1 class="h1">Moments</h1>${S.inbox.some(m=>!m.seen)?`<span style="background:var(--acc);color:#1A1416;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px">${S.inbox.filter(m=>!m.seen).length} new</span>`:''}</div>
+ <div class="chips"><button class="chip" data-f="all" aria-pressed="${S.filter==='all'}">Everyone</button>${who.map(w=>`<button class="chip" data-f="${w}" aria-pressed="${S.filter===w}">${w}</button>`).join('')}</div>
+ <div class="grid2">${list.map(m=>`<button class="ph" style="border-radius:22px" data-open="${m.id}" aria-label="Open ${esc(m.from)}'s moment">${pic(m)}<span class="pill" style="left:8px;bottom:8px">${esc(m.from)} · ${ago(m.t)}</span>${m.seen?'':'<span style="position:absolute;top:10px;right:10px;width:10px;height:10px;border-radius:50%;background:var(--acc)"></span>'}</button>`).join('')}</div>
+ ${S.sent.length?`<p class="lbl">YOU SENT</p><div class="grid2">${S.sent.map(m=>`<div class="ph" style="border-radius:22px"><img src="${m.src}" alt="Your moment"><span class="pill" style="left:8px;bottom:8px">you · ${ago(m.t)}</span>${m.re?`<span class="pill" style="right:8px;top:8px">${m.re}</span>`:''}</div>`).join('')}</div>`:''}
+</div>`},
+detail:()=>{const m=S.inbox.find(x=>x.id===S.open);return `<div class="view">
+ <div class="row"><button class="ico" data-go="moments" aria-label="Back">${ic('back',20)}</button>${av(m.from)}<div style="flex:1"><p style="font-weight:700">@${esc(m.from)}</p><p class="sub" style="font-size:12px">${ago(m.t)}</p></div></div>
+ <div class="ph">${pic(m)}${m.note?`<span class="pill" style="left:50%;transform:translateX(-50%);bottom:14px;font-size:14px;padding:8px 16px;white-space:nowrap">${esc(m.note)}</span>`:''}</div>
+ <div class="row sp">${REACT.map(([k,svg,l])=>{const n=(m.re[k]||0)+(m.mine[k]?1:0);return `<button data-re="${k}" aria-pressed="${!!m.mine[k]}" aria-label="${l}, ${n}" style="width:62px;height:62px;border-radius:20px;background:${m.mine[k]?'var(--accd)':'var(--s2)'};border:2px solid ${m.mine[k]?'var(--acc)':'transparent'};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px">${svg}<span style="font-size:11px;font-weight:700">${n||''}</span></button>`}).join('')}</div>
+ ${m.replies.length?`<div class="card" style="display:flex;flex-direction:column;gap:10px"><p class="lbl">REPLIES</p>${m.replies.map(r=>`<div class="row" style="gap:10px">${av(r.n==='you'?'you':r.n,28)}<p style="font-size:14px"><b>${esc(r.n==='you'?S.me:r.n)}</b> <span class="sub">${esc(r.t)}</span></p></div>`).join('')}</div>`:''}
+ <form id="rep" class="row" style="margin-top:auto;gap:10px"><label for="rt" style="position:absolute;left:-9999px">Reply</label><input id="rt" class="field" style="border-radius:999px" placeholder="Reply to ${esc(m.from)}…" autocomplete="off"><button class="ico" style="width:52px;height:52px;background:var(--acc)" aria-label="Send reply">${ic('send',22,'#1A1416')}</button></form>
+</div>`},
+friends:()=>`<div class="view">
+ <h1 class="h1">Friends</h1>
+ <div class="card row">${av('you',48)}<div style="flex:1"><p style="font-weight:700">@${esc(S.me)}</p><p class="sub" style="font-size:13px">Friends add you by this name</p></div></div>
+ <form id="add" class="row" style="gap:10px"><label for="fn" style="position:absolute;left:-9999px">Add a friend by username</label><input id="fn" class="field" placeholder="Add by username" autocomplete="off" maxlength="16"><button class="btn" style="height:52px">Add</button></form>
+ ${S.requests.length?`<p class="lbl" style="color:var(--acc2)">REQUESTS · ${S.requests.length}</p>${S.requests.map(r=>`<div class="card row">${av(r,40)}<p style="flex:1;font-weight:600">@${esc(r)}</p><button class="btn2" style="background:none" data-dec="${r}">Decline</button><button class="btn2" style="background:var(--ink);color:var(--bg);font-weight:700" data-acc="${r}">Accept</button></div>`).join('')}`:''}
+ ${S.pending.length?`<p class="lbl">SENT REQUESTS</p>${S.pending.map(p=>`<div class="card row">${av(p,40)}<p style="flex:1;font-weight:600">@${esc(p)}</p><span class="sub" style="font-size:13px">Waiting…</span></div>`).join('')}`:''}
+ <p class="lbl">YOUR FRIENDS · ${S.friends.length} / 20</p>
+ <div class="card" style="padding:4px 16px">${S.friends.map((f,i)=>`<div class="row" style="padding:10px 0;${i?'border-top:1px solid var(--line)':''}">${av(f)}<p style="flex:1;font-weight:600">@${esc(f)}</p><button class="btn2" style="background:none;color:var(--dim)" data-rm="${f}" aria-label="Remove ${esc(f)}">Remove</button></div>`).join('')||'<p class="sub" style="padding:12px 0">No friends yet.</p>'}</div>
+</div>`,
+me:()=>{const d=new Date(),y=d.getFullYear(),mo=d.getMonth(),days=new Date(y,mo+1,0).getDate(),off=(new Date(y,mo,1).getDay()+6)%7,today=d.getDate();
+ const cols=['#F6B17A','#CFE3D1','#D9C2A7','#1F2A44','#BFE0EE','#F3D3DC','#9A5B6E'];
+ const cells=Array.from({length:off},()=>'<span></span>').concat(Array.from({length:days},(_,i)=>{const n=i+1,has=n<today&&n>today-S.streak,mine=n===today&&S.sharedToday;const bg=mine?'':has?cols[n%7]:'var(--s1)';
+  return `<span style="aspect-ratio:1;border-radius:10px;position:relative;overflow:hidden;background:${bg};${n===today?'border:2px solid var(--acc);':''}display:flex;align-items:flex-end;padding:3px 5px;font-size:11px;font-weight:700;color:${has&&[3,6].includes(n%7)?'#F5F1EC':has?'#1A1416':'#9C96A4'}">${mine?`<img src="${S.sent[0].src}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`:''}<span style="position:relative">${n}</span></span>`}));
+ const badges=[['First moment',S.sent.length>0],['7-day streak',S.streak>=7],['Night owl',true],['30 days',S.streak>=30]];
+ return `<div class="view">
+ <div style="display:flex;flex-direction:column;align-items:center;gap:6px">${av('you',80)}<h1 style="font-size:22px;font-weight:800">@${esc(S.me)}</h1></div>
+ <div class="card row" style="background:var(--accd);border:1px solid #5A2E25"><span class="ico" style="background:var(--acc);border-radius:16px;width:52px;height:52px">${flame(26)}</span><div><p style="font-size:26px;font-weight:800;line-height:1">${S.streak} days</p><p style="font-size:13px;color:#E4C9C2;margin-top:4px">${S.sharedToday?'Streak safe for today.':'Share today to keep your streak.'}</p></div></div>
+ <div class="card"><p class="lbl" style="margin-bottom:10px">${d.toLocaleDateString('en-US',{month:'long',year:'numeric'}).toUpperCase()}</p>
+  <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;font-size:11px;color:var(--dim);text-align:center;margin-bottom:5px">${['M','T','W','T','F','S','S'].map(x=>`<span>${x}</span>`).join('')}</div>
+  <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px">${cells.join('')}</div></div>
+ <p class="lbl">BADGES</p><div class="grid2">${badges.map(([b,on])=>`<div class="card row" style="padding:12px;opacity:${on?1:.45}"><span class="ico" style="width:34px;height:34px;background:${on?'var(--acc)':'var(--s2)'}">${flame(16,on?'#1A1416':'#9C96A4')}</span><span style="font-size:13px;font-weight:600">${b}</span></div>`).join('')}</div>
+ <button class="btn2" data-go="widget" style="justify-content:center">${ic('home',18)} See the home screen widget</button>
+ <button class="btn2" id="reset" style="justify-content:center;background:none;color:var(--dim)">Restart demo</button>
+</div>`}
+};
+function render(){
+ const v=V[S.screen]();
+ app.innerHTML=(S.toast?`<div class="toast" role="status">${av(S.toast.who,36)}<p style="font-size:14px"><b>${esc(S.toast.who)}</b> ${esc(S.toast.text)}</p></div>`:'')+v+(S.screen==='onboard'?'':nav());
+}
+function shrink(file){return new Promise((ok,no)=>{const r=new FileReader();r.onerror=no;r.onload=()=>{const im=new Image();im.onerror=no;im.onload=()=>{const s=Math.min(im.width,im.height),c=document.createElement('canvas');c.width=c.height=Math.min(720,s);c.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.82))};im.src=r.result};r.readAsDataURL(file)})}
+function startSend(src){S.draft=src;S.sel=[...S.friends];S.note='';go('send')}
+app.addEventListener('click',e=>{
+ const b=e.target.closest('button,[data-open]');if(!b)return;const d=b.dataset;
+ if(d.go){go(d.go);return}
+ if(b.id==='sample'||b.id==='sample2'){startSend('ballet1.jpg');S.note='Nutcracker night';render();return}
+ if(d.all!==undefined){S.note=document.getElementById('note')?.value||S.note;S.sel=S.sel.length===S.friends.length?[]:[...S.friends];render();return}
+ if(d.sel){S.note=document.getElementById('note')?.value||S.note;S.sel=S.sel.includes(d.sel)?S.sel.filter(x=>x!==d.sel):[...S.sel,d.sel];render();return}
+ if(b.id==='dosend'&&S.sel.length){
+  const note=document.getElementById('note').value.trim();const to=S.sel.length===1?S.sel[0]:S.sel[0];
+  const m={src:S.draft,note,t:now(),to,re:''};S.sent.unshift(m);S.lastSent=m;if(!S.sharedToday){S.sharedToday=true;S.streak++}
+  go('widget');
+  const fr=S.sel[Math.floor(Math.random()*S.sel.length)];
+  setTimeout(()=>{m.re='1 heart';toast(fr,'loved your moment',3600)},2800);return}
+ if(d.f){S.filter=d.f;render();return}
+ if(d.open){S.open=+d.open;S.inbox.find(x=>x.id===S.open).seen=true;go('detail');return}
+ if(d.re){const m=S.inbox.find(x=>x.id===S.open);m.mine[d.re]=!m.mine[d.re];render();return}
+ if(d.acc){S.requests=S.requests.filter(x=>x!==d.acc);S.friends.push(d.acc);toast(d.acc,'is now your friend');return}
+ if(d.dec){S.requests=S.requests.filter(x=>x!==d.dec);render();return}
+ if(d.rm){S.friends=S.friends.filter(x=>x!==d.rm);render();return}
+ if(b.id==='reset'){try{localStorage.removeItem('pencere-demo')}catch(e){}location.reload()}
+});
+app.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.tagName==='LABEL'){e.preventDefault();e.target.querySelector('input')?.click()}});
+app.addEventListener('change',async e=>{
+ if(e.target.id==='shot'||e.target.id==='gal'){const f=e.target.files[0];if(!f)return;try{startSend(await shrink(f))}catch(err){toast('you','Could not read that photo. Try another one.')}}
+});
+app.addEventListener('input',e=>{if(e.target.id==='note')S.note=e.target.value});
+app.addEventListener('submit',e=>{
+ e.preventDefault();
+ if(e.target.id==='ob'){const v=document.getElementById('un').value.trim().toLowerCase().replace(/[^a-z0-9_.]/g,'');if(!v)return;S.me=v;save();go('camera');
+  setTimeout(()=>toast('mert','shared a new moment'),2500)}
+ if(e.target.id==='rep'){const i=document.getElementById('rt'),t=i.value.trim();if(!t)return;const m=S.inbox.find(x=>x.id===S.open);m.replies.push({n:'you',t});render();
+  setTimeout(()=>{m.replies.push({n:m.from,t:['Haha thank you!','Right?!','Miss you, let’s meet soon'][m.replies.length%3]});if(S.screen==='detail'&&S.open===m.id)render();else toast(m.from,'replied to you')},2200)}
+ if(e.target.id==='add'){const v=document.getElementById('fn').value.trim().toLowerCase().replace(/[^a-z0-9_.]/g,'');if(!v||v===S.me||S.friends.includes(v)||S.pending.includes(v))return;
+  if(S.friends.length>=20){toast('you','You can have up to 20 friends.');return}
+  S.pending.push(v);FR[v]=FR[v]||['#8FC1E3','#E58FA8','#C9B27C','#9DD3A8'][v.length%4];render();
+  setTimeout(()=>{S.pending=S.pending.filter(x=>x!==v);S.friends.push(v);toast(v,'accepted your friend request')},3000)}
+});
+render();
+}
+</script>
+</body>
+</html>

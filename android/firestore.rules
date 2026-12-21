@@ -1,0 +1,74 @@
+rules_version = '2';
+
+// Pencere güvenlik kuralları:
+// - Fotoğrafları sadece alıcı görebilir.
+// - Sadece arkadaş listesinde olan kişi fotoğraf gönderebilir.
+// - Başkasının arkadaş listesine sadece o kişi sana istek attıysa kendini ekleyebilirsin.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function me() { return request.auth.uid; }
+    function userData(uid) { return get(/databases/$(database)/documents/users/$(uid)).data; }
+
+    match /usernames/{name} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && name.matches('^[a-z0-9_.]{3,20}$')
+        && request.resource.data.keys().hasOnly(['uid'])
+        && request.resource.data.uid == me();
+      allow update, delete: if false;
+    }
+
+    match /users/{uid} {
+      allow read: if signedIn();
+
+      allow create: if signedIn() && me() == uid
+        && request.resource.data.keys().hasOnly(['username', 'friends'])
+        && request.resource.data.friends.size() == 0
+        && getAfter(/databases/$(database)/documents/usernames/$(request.resource.data.username)).data.uid == uid;
+
+      function added() {
+        return request.resource.data.friends.toSet().difference(resource.data.friends.toSet());
+      }
+      function removed() {
+        return resource.data.friends.toSet().difference(request.resource.data.friends.toSet());
+      }
+
+      // Sadece "friends" alanı değişebilir.
+      allow update: if signedIn()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['friends'])
+        && (
+          me() == uid
+          // isteği kabul eden kişi, isteği atanın listesine kendini ekler
+          || (added().hasOnly([me()]) && removed().size() == 0
+              && exists(/databases/$(database)/documents/users/$(me())/requests/$(uid)))
+          // arkadaşlıktan çıkan kişi, karşı tarafın listesinden kendini siler
+          || (removed().hasOnly([me()]) && added().size() == 0)
+        );
+
+      allow delete: if false;
+
+      match /requests/{fromUid} {
+        allow read: if me() == uid;
+        allow create, update: if signedIn() && me() == fromUid && fromUid != uid
+          && request.resource.data.keys().hasOnly(['fromName', 'createdAt'])
+          && request.resource.data.fromName == userData(me()).username;
+        allow delete: if signedIn() && (me() == uid || me() == fromUid);
+      }
+
+      match /inbox/{photoId} {
+        allow read, delete: if signedIn() && me() == uid;
+        allow create: if signedIn()
+          && request.resource.data.keys().hasOnly(['fromUid', 'fromName', 'data', 'createdAt'])
+          && request.resource.data.fromUid == me()
+          && request.resource.data.data is bytes
+          && request.resource.data.data.size() < 600000
+          && request.resource.data.createdAt == request.time
+          && me() in userData(uid).friends
+          && request.resource.data.fromName == userData(me()).username;
+        allow update: if false;
+      }
+    }
+  }
+}
